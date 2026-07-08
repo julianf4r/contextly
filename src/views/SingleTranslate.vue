@@ -65,7 +65,10 @@ function clearInput() {
 </script>
 
 <template>
-  <div class="mx-auto flex h-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6">
+  <div
+    class="mx-auto flex h-full flex-col gap-5 px-4 py-6 sm:px-6"
+    :class="settings.fullWidth ? 'max-w-none' : 'max-w-6xl'"
+  >
     <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div>

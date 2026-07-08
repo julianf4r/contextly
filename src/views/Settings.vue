@@ -29,6 +29,11 @@ const themeOptions: { value: ThemePreference; label: string; icon: typeof Sun }[
   { value: 'dark', label: '暗色', icon: Moon },
 ]
 
+const widthOptions: { value: boolean; label: string }[] = [
+  { value: false, label: '舒适' },
+  { value: true, label: '全宽' },
+]
+
 const promptDefs = [
   {
     key: 'single' as const,
@@ -60,7 +65,10 @@ function clearHistory() {
 </script>
 
 <template>
-  <div class="mx-auto flex h-full max-w-2xl flex-col gap-5 overflow-y-auto px-4 py-6 sm:px-6">
+  <div
+    class="mx-auto flex h-full flex-col gap-5 overflow-y-auto px-4 py-6 sm:px-6"
+    :class="settings.fullWidth ? 'max-w-4xl' : 'max-w-2xl'"
+  >
     <header>
       <h1 class="text-lg font-semibold tracking-tight">设置</h1>
       <p class="mt-0.5 text-sm text-muted">所有配置仅保存在本地浏览器。</p>
@@ -143,21 +151,45 @@ function clearHistory() {
         </span>
         <div>
           <h2 class="text-sm font-semibold">外观</h2>
-          <p class="text-xs text-muted">选择亮色 / 暗色主题，默认跟随系统。</p>
+          <p class="text-xs text-muted">选择主题与界面宽度，默认跟随系统。</p>
         </div>
       </div>
 
-      <div class="inline-flex rounded-lg border border-border-default bg-surface-2 p-0.5">
-        <button
-          v-for="opt in themeOptions"
-          :key="opt.value"
-          type="button"
-          class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="settings.theme === opt.value ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'"
-          @click="settings.setTheme(opt.value)"
-        >
-          <component :is="opt.icon" :size="15" /> {{ opt.label }}
-        </button>
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="text-sm text-fg">主题</span>
+          <div class="inline-flex rounded-lg border border-border-default bg-surface-2 p-0.5">
+            <button
+              v-for="opt in themeOptions"
+              :key="opt.value"
+              type="button"
+              class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+              :class="settings.theme === opt.value ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'"
+              @click="settings.setTheme(opt.value)"
+            >
+              <component :is="opt.icon" :size="15" /> {{ opt.label }}
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-sm text-fg">界面宽度</span>
+            <p class="text-xs text-muted">全宽模式让内容铺满屏幕（桌面端生效）。</p>
+          </div>
+          <div class="inline-flex rounded-lg border border-border-default bg-surface-2 p-0.5">
+            <button
+              v-for="opt in widthOptions"
+              :key="String(opt.value)"
+              type="button"
+              class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+              :class="settings.fullWidth === opt.value ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'"
+              @click="settings.setFullWidth(opt.value)"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 

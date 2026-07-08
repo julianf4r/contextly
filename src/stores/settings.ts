@@ -13,6 +13,7 @@ function defaultSettings(): SettingsState {
   return {
     theme: 'system',
     verbosity: 'concise',
+    fullWidth: false,
     lastSourceLanguage: DEFAULT_SOURCE_LANGUAGE,
     lastTargetLanguage: DEFAULT_TARGET_LANGUAGE,
     prompts: { ...DEFAULT_PROMPTS },
@@ -35,6 +36,7 @@ export const useSettingsStore = defineStore('settings', () => {
 
   const theme = ref<ThemePreference>(initial.theme)
   const verbosity = ref<Verbosity>(initial.verbosity)
+  const fullWidth = ref(initial.fullWidth)
   const lastSourceLanguage = ref(initial.lastSourceLanguage)
   const lastTargetLanguage = ref(initial.lastTargetLanguage)
   const prompts = reactive<PromptSettings>({ ...initial.prompts })
@@ -43,6 +45,7 @@ export const useSettingsStore = defineStore('settings', () => {
     return {
       theme: theme.value,
       verbosity: verbosity.value,
+      fullWidth: fullWidth.value,
       lastSourceLanguage: lastSourceLanguage.value,
       lastTargetLanguage: lastTargetLanguage.value,
       prompts: { ...prompts },
@@ -51,7 +54,7 @@ export const useSettingsStore = defineStore('settings', () => {
 
   // Persist on any change.
   watch(
-    [theme, verbosity, lastSourceLanguage, lastTargetLanguage, prompts],
+    [theme, verbosity, fullWidth, lastSourceLanguage, lastTargetLanguage, prompts],
     () => writeJSON(STORAGE_KEYS.settings, snapshot()),
     { deep: true },
   )
@@ -62,6 +65,10 @@ export const useSettingsStore = defineStore('settings', () => {
 
   function setVerbosity(value: Verbosity) {
     verbosity.value = value
+  }
+
+  function setFullWidth(value: boolean) {
+    fullWidth.value = value
   }
 
   function rememberLanguages(source: string, target: string) {
@@ -84,11 +91,13 @@ export const useSettingsStore = defineStore('settings', () => {
   return {
     theme,
     verbosity,
+    fullWidth,
     lastSourceLanguage,
     lastTargetLanguage,
     prompts,
     setTheme,
     setVerbosity,
+    setFullWidth,
     rememberLanguages,
     updatePrompt,
     resetPrompt,

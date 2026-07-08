@@ -37,6 +37,8 @@ export interface PromptSettings {
 export interface SettingsState {
   theme: ThemePreference
   verbosity: Verbosity
+  /** When true, views stretch to the full viewport width on desktop instead of a centered column. */
+  fullWidth: boolean
   lastSourceLanguage: string
   lastTargetLanguage: string
   prompts: PromptSettings

@@ -14,8 +14,11 @@ import AutoTextarea from '@/components/ui/AutoTextarea.vue'
 import ErrorBanner from '@/components/ui/ErrorBanner.vue'
 import MessageBubble from '@/components/conversation/MessageBubble.vue'
 import { useConversation } from '@/composables/useConversation'
+import { useSettingsStore } from '@/stores/settings'
 import { TONES } from '@/constants/tones'
 import type { Gender, Party } from '@/types'
+
+const settings = useSettingsStore()
 
 const { setup, messages, isSending, error, sendMessage, removeMessage, clearConversation } =
   useConversation()
@@ -65,7 +68,10 @@ watch(lastTranslation, scrollToBottom)
 </script>
 
 <template>
-  <div class="mx-auto flex h-full max-w-3xl flex-col px-4 py-6 sm:px-6">
+  <div
+    class="mx-auto flex h-full flex-col px-4 py-6 sm:px-6"
+    :class="settings.fullWidth ? 'max-w-none' : 'max-w-3xl'"
+  >
     <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-3 pb-4">
       <div>

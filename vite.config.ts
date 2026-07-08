@@ -17,4 +17,8 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    // Honour a PORT provided by the environment (e.g. preview harness); default to 5173.
+    port: process.env.PORT ? Number(process.env.PORT) : 5173,
+  },
 })

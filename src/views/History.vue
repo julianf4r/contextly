@@ -3,9 +3,11 @@ import { computed, ref } from 'vue'
 import { History as HistoryIcon, Trash2 } from '@lucide/vue'
 import HistoryItem from '@/components/history/HistoryItem.vue'
 import { useHistoryStore } from '@/stores/history'
+import { useSettingsStore } from '@/stores/settings'
 import type { HistoryKind } from '@/types'
 
 const history = useHistoryStore()
+const settings = useSettingsStore()
 
 type Filter = 'all' | HistoryKind
 const filter = ref<Filter>('all')
@@ -29,7 +31,10 @@ function confirmClear() {
 </script>
 
 <template>
-  <div class="mx-auto flex h-full max-w-3xl flex-col px-4 py-6 sm:px-6">
+  <div
+    class="mx-auto flex h-full flex-col px-4 py-6 sm:px-6"
+    :class="settings.fullWidth ? 'max-w-none' : 'max-w-3xl'"
+  >
     <header class="flex flex-wrap items-center justify-between gap-3 pb-4">
       <div>
         <h1 class="text-lg font-semibold tracking-tight">历史记录</h1>
