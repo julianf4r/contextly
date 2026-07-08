@@ -65,15 +65,17 @@ function clearHistory() {
 </script>
 
 <template>
-  <div
-    class="mx-auto flex h-full flex-col gap-5 overflow-y-auto px-4 py-6 sm:px-6"
-    :class="settings.fullWidth ? 'max-w-4xl' : 'max-w-2xl'"
-  >
-    <header>
-      <h1 class="text-lg font-semibold tracking-tight">设置</h1>
-      <p class="mt-0.5 text-sm text-muted">所有配置仅保存在本地浏览器。</p>
-    </header>
+  <!-- Full-width scroll area so the scrollbar sits at the far right of the content pane. -->
+  <div class="h-full overflow-y-auto">
+    <!-- Centered comfortable width, independent of the full-width preference. -->
+    <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <header class="mb-5">
+        <h1 class="text-lg font-semibold tracking-tight">设置</h1>
+        <p class="mt-0.5 text-sm text-muted">所有配置仅保存在本地浏览器。</p>
+      </header>
 
+      <!-- Short cards tile into two columns on wide screens; collapse to one when narrow. -->
+      <div class="gap-5 lg:columns-2 [&>section]:mb-5 [&>section]:break-inside-avoid">
     <!-- Main engine -->
     <section class="card p-5">
       <div class="mb-4 flex items-start gap-3">
@@ -111,36 +113,6 @@ function clearHistory() {
       </label>
 
       <EngineForm v-if="!api.backTranslationSameAsMain" :engine="api.backTranslation" show-presets />
-    </section>
-
-    <!-- Prompts -->
-    <section class="card p-5">
-      <div class="mb-4 flex items-start gap-3">
-        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-2 text-muted">
-          <WandSparkles :size="18" />
-        </span>
-        <div>
-          <h2 class="text-sm font-semibold">系统提示词</h2>
-          <p class="text-xs text-muted">
-            可编辑发送给模型的系统提示词。占位符如
-            <code class="rounded bg-surface-2 px-1 py-0.5 text-[11px]">{{ placeholderExample }}</code>
-            会在发送时自动替换。
-          </p>
-        </div>
-      </div>
-
-      <div class="space-y-6">
-        <PromptEditor
-          v-for="def in promptDefs"
-          :key="def.key"
-          :title="def.title"
-          :description="def.description"
-          :model-value="settings.prompts[def.key]"
-          :customized="settings.isPromptCustomized(def.key)"
-          @update:model-value="settings.updatePrompt(def.key, $event)"
-          @reset="settings.resetPrompt(def.key)"
-        />
-      </div>
     </section>
 
     <!-- Appearance -->
@@ -217,9 +189,41 @@ function clearHistory() {
         </button>
       </div>
     </section>
+      </div>
 
-    <p class="pb-2 text-center text-xs text-subtle">
-      <Bot :size="13" class="mb-0.5 inline" /> Contextly · 纯前端翻译工具
-    </p>
+      <!-- Prompts: full width, with the editors tiled two-up on wide screens. -->
+      <section class="card mb-5 p-5">
+        <div class="mb-4 flex items-start gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-2 text-muted">
+            <WandSparkles :size="18" />
+          </span>
+          <div>
+            <h2 class="text-sm font-semibold">系统提示词</h2>
+            <p class="text-xs text-muted">
+              可编辑发送给模型的系统提示词。占位符如
+              <code class="rounded bg-surface-2 px-1 py-0.5 text-[11px]">{{ placeholderExample }}</code>
+              会在发送时自动替换。
+            </p>
+          </div>
+        </div>
+
+        <div class="gap-6 lg:columns-2 [&>*]:mb-6 [&>*]:break-inside-avoid">
+          <PromptEditor
+            v-for="def in promptDefs"
+            :key="def.key"
+            :title="def.title"
+            :description="def.description"
+            :model-value="settings.prompts[def.key]"
+            :customized="settings.isPromptCustomized(def.key)"
+            @update:model-value="settings.updatePrompt(def.key, $event)"
+            @reset="settings.resetPrompt(def.key)"
+          />
+        </div>
+      </section>
+
+      <p class="mt-5 pb-2 text-center text-xs text-subtle">
+        <Bot :size="13" class="mb-0.5 inline" /> Contextly · 纯前端翻译工具
+      </p>
+    </div>
   </div>
 </template>
