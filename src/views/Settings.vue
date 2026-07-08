@@ -1,0 +1,193 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import {
+  Bot,
+  Database,
+  Monitor,
+  Moon,
+  Palette,
+  Repeat2,
+  Server,
+  Sun,
+  Trash2,
+  WandSparkles,
+} from '@lucide/vue'
+import EngineForm from '@/components/settings/EngineForm.vue'
+import PromptEditor from '@/components/settings/PromptEditor.vue'
+import { useApiConfigStore } from '@/stores/apiConfig'
+import { useSettingsStore } from '@/stores/settings'
+import { useHistoryStore } from '@/stores/history'
+import type { ThemePreference } from '@/types'
+
+const api = useApiConfigStore()
+const settings = useSettingsStore()
+const history = useHistoryStore()
+
+const themeOptions: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
+  { value: 'system', label: '跟随系统', icon: Monitor },
+  { value: 'light', label: '亮色', icon: Sun },
+  { value: 'dark', label: '暗色', icon: Moon },
+]
+
+const promptDefs = [
+  {
+    key: 'single' as const,
+    title: '单次翻译',
+    description: '用于「单次翻译」的正向翻译。',
+  },
+  {
+    key: 'conversation' as const,
+    title: '对话翻译',
+    description: '用于「对话翻译」中每条消息的翻译。',
+  },
+  {
+    key: 'backTranslation' as const,
+    title: '回译',
+    description: '用于将译文再翻译回源语言做验证。',
+  },
+]
+
+const historyCount = computed(() => history.records.length)
+
+// Shown as example placeholder text; kept out of the template to avoid nested mustaches.
+const placeholderExample = '{{TARGET_LANG}}'
+
+function clearHistory() {
+  if (historyCount.value && window.confirm('确定要清空全部历史记录吗？此操作不可撤销。')) {
+    history.clear()
+  }
+}
+</script>
+
+<template>
+  <div class="mx-auto flex h-full max-w-2xl flex-col gap-5 overflow-y-auto px-4 py-6 sm:px-6">
+    <header>
+      <h1 class="text-lg font-semibold tracking-tight">设置</h1>
+      <p class="mt-0.5 text-sm text-muted">所有配置仅保存在本地浏览器。</p>
+    </header>
+
+    <!-- Main engine -->
+    <section class="card p-5">
+      <div class="mb-4 flex items-start gap-3">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-fg">
+          <Server :size="18" />
+        </span>
+        <div>
+          <h2 class="text-sm font-semibold">主翻译引擎</h2>
+          <p class="text-xs text-muted">用于单次翻译与对话翻译，兼容 OpenAI 格式的接口。</p>
+        </div>
+      </div>
+      <EngineForm :engine="api.main" show-presets />
+    </section>
+
+    <!-- Back-translation engine -->
+    <section class="card p-5">
+      <div class="mb-4 flex items-start gap-3">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-2 text-muted">
+          <Repeat2 :size="18" />
+        </span>
+        <div class="flex-1">
+          <h2 class="text-sm font-semibold">回译引擎</h2>
+          <p class="text-xs text-muted">用于回译验证，可复用主引擎或单独配置。</p>
+        </div>
+      </div>
+
+      <label class="mb-3 flex cursor-pointer items-center gap-2.5 rounded-lg bg-surface-2 px-3 py-2.5">
+        <input
+          type="checkbox"
+          class="h-4 w-4 accent-[var(--accent)]"
+          :checked="api.backTranslationSameAsMain"
+          @change="api.setBackTranslationSameAsMain(($event.target as HTMLInputElement).checked)"
+        />
+        <span class="text-sm text-fg">与主翻译引擎相同</span>
+      </label>
+
+      <EngineForm v-if="!api.backTranslationSameAsMain" :engine="api.backTranslation" show-presets />
+    </section>
+
+    <!-- Prompts -->
+    <section class="card p-5">
+      <div class="mb-4 flex items-start gap-3">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-2 text-muted">
+          <WandSparkles :size="18" />
+        </span>
+        <div>
+          <h2 class="text-sm font-semibold">系统提示词</h2>
+          <p class="text-xs text-muted">
+            可编辑发送给模型的系统提示词。占位符如
+            <code class="rounded bg-surface-2 px-1 py-0.5 text-[11px]">{{ placeholderExample }}</code>
+            会在发送时自动替换。
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <PromptEditor
+          v-for="def in promptDefs"
+          :key="def.key"
+          :title="def.title"
+          :description="def.description"
+          :model-value="settings.prompts[def.key]"
+          :customized="settings.isPromptCustomized(def.key)"
+          @update:model-value="settings.updatePrompt(def.key, $event)"
+          @reset="settings.resetPrompt(def.key)"
+        />
+      </div>
+    </section>
+
+    <!-- Appearance -->
+    <section class="card p-5">
+      <div class="mb-4 flex items-start gap-3">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-2 text-muted">
+          <Palette :size="18" />
+        </span>
+        <div>
+          <h2 class="text-sm font-semibold">外观</h2>
+          <p class="text-xs text-muted">选择亮色 / 暗色主题，默认跟随系统。</p>
+        </div>
+      </div>
+
+      <div class="inline-flex rounded-lg border border-border-default bg-surface-2 p-0.5">
+        <button
+          v-for="opt in themeOptions"
+          :key="opt.value"
+          type="button"
+          class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+          :class="settings.theme === opt.value ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'"
+          @click="settings.setTheme(opt.value)"
+        >
+          <component :is="opt.icon" :size="15" /> {{ opt.label }}
+        </button>
+      </div>
+    </section>
+
+    <!-- Data -->
+    <section class="card p-5">
+      <div class="mb-4 flex items-start gap-3">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-2 text-muted">
+          <Database :size="18" />
+        </span>
+        <div>
+          <h2 class="text-sm font-semibold">数据管理</h2>
+          <p class="text-xs text-muted">历史记录保存在浏览器本地（IndexedDB）。</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-sm text-muted">当前共 {{ historyCount }} 条历史记录</span>
+        <button
+          type="button"
+          class="btn-outline h-9 text-danger hover:border-danger/40 hover:bg-danger/10"
+          :disabled="!historyCount"
+          @click="clearHistory"
+        >
+          <Trash2 :size="15" /> 清空历史
+        </button>
+      </div>
+    </section>
+
+    <p class="pb-2 text-center text-xs text-subtle">
+      <Bot :size="13" class="mb-0.5 inline" /> Contextly · 纯前端翻译工具
+    </p>
+  </div>
+</template>

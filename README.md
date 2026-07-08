@@ -1,42 +1,55 @@
-# contextly
+# Contextly
 
-This template should help get you started developing with Vue 3 in Vite.
+**Contextly** 是一个纯前端运行的网页版 AI 翻译工具。它通过你自行配置的大模型 API（兼容 OpenAI Chat Completions 格式）提供翻译能力，针对「单次翻译」和「双人对话翻译」两种常见场景做了专门优化，并支持**回译验证**帮助你判断译文是否准确。
 
-## Recommended IDE Setup
+所有数据（API 配置、设置、历史记录）都保存在浏览器本地，不经过任何服务端。
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## 功能特性
 
-## Recommended Browser Setup
+- **单次翻译**：支持多段落文本，流式（打字机）输出，可选简洁 / 详细模式（详细模式附带备选译法、语法说明、词汇解释）。
+- **回译验证**：将译文再翻译回源语言，供你比对参考；回译引擎可独立配置或复用主引擎。
+- **对话翻译**：类 IM 聊天界面，双方轮流发送；「我方」消息可逐条设置语气，「对方」消息固定按自动识别处理；可设定双方背景信息作为翻译语境。
+- **历史记录**：单次翻译与对话翻译的历史自动保存在本地（IndexedDB），可按类型筛选、单条删除或全部清空。
+- **系统提示词管理**：可查看并编辑发送给模型的系统提示词，一键恢复默认。
+- **亮色 / 暗色主题**：默认跟随系统偏好，可手动切换。
+- **响应式**：桌面端侧边导航，移动端底部导航，核心功能在手机浏览器上均可正常使用。
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## 技术栈
 
-## Type Support for `.vue` Imports in TS
+Vue 3（`<script setup>` + Composition API）· TypeScript · Vite · Pinia · Tailwind CSS v4 · `@lucide/vue` · Vitest。
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+纯前端应用，无后端；数据访问经 `src/services/storage/` 抽象封装，翻译引擎经 `TranslateProvider` 接口抽象，便于后续扩展。
 
-## Customize configuration
+## 本地开发
 
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-pnpm install
-```
-
-### Compile and Hot-Reload for Development
+前置要求：Node.js `>= 22.18` 与 [pnpm](https://pnpm.io/)。
 
 ```sh
-pnpm dev
+pnpm install   # 安装依赖
+pnpm dev       # 启动开发服务器（默认 http://localhost:5173）
 ```
 
-### Type-Check, Compile and Minify for Production
+首次使用请打开「设置」，填写主翻译引擎的 Base URL、API Key 与模型名称。
+
+## 其他脚本
 
 ```sh
-pnpm build
+pnpm build       # 类型检查 + 生产构建，产物输出到 dist/
+pnpm preview     # 本地预览生产构建
+pnpm type-check  # 仅运行类型检查
+pnpm test        # 运行单元测试（Vitest）
 ```
+
+## 部署
+
+构建产物为标准的 Vite 静态文件，不依赖任何服务端环境变量或 Serverless Function，可直接部署到 Vercel、Netlify 等静态托管平台。
+
+- 构建命令：`pnpm build`
+- 输出目录：`dist`
+
+在 Vercel / Netlify 新建项目并指向本仓库，使用上述命令与目录即可自动部署。
+
+## 说明
+
+- API Key 以明文形式保存在浏览器本地存储中，这是纯前端应用的固有特性，请在你信任的设备上使用。
+- 翻译质量取决于你所配置的大模型能力。

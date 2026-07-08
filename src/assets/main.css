@@ -1,0 +1,181 @@
+@import 'tailwindcss';
+
+/* Enable class-based dark mode so the user's manual choice can override the OS preference. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic design tokens.
+ * Warm neutral surfaces + a calm teal accent — deliberately avoiding the
+ * generic "AI indigo/purple" palette. Values switch on the .dark class.
+ */
+:root {
+  --bg: #faf9f7;
+  --surface: #ffffff;
+  --surface-2: #f4f2ef;
+  --surface-hover: #efedea;
+  --border: #e7e3dd;
+  --border-strong: #d8d2c9;
+  --fg: #1c1917;
+  --fg-muted: #78716c;
+  --fg-subtle: #a8a29e;
+
+  --accent: #0d9488;
+  --accent-hover: #0f766e;
+  --accent-soft: #ccfbf1;
+  --accent-soft-fg: #115e59;
+  --accent-contrast: #ffffff;
+
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+}
+
+.dark {
+  --bg: #0e0d0c;
+  --surface: #1a1817;
+  --surface-2: #232120;
+  --surface-hover: #2c2927;
+  --border: #302d2b;
+  --border-strong: #423e3b;
+  --fg: #f5f4f2;
+  --fg-muted: #a8a29e;
+  --fg-subtle: #78716c;
+
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: #113a36;
+  --accent-soft-fg: #99f6e4;
+  --accent-contrast: #06201d;
+
+  --danger: #f87171;
+  --danger-soft: #2a1616;
+}
+
+/* Map tokens into Tailwind's color system so utilities like bg-surface / text-muted work. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-hover: var(--surface-hover);
+  --color-border-default: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-fg: var(--accent-soft-fg);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+    color: var(--fg);
+  }
+
+  /* Quiet, unobtrusive scrollbars that match the surface. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--fg-subtle);
+  }
+}
+
+/*
+ * A small set of reusable primitives keeps handwritten components consistent
+ * without pulling in a component library. Defined as @utility so they can be
+ * composed via @apply and used directly in markup.
+ */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium
+    transition-colors duration-150 outline-none cursor-pointer select-none
+    focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-accent text-accent-contrast hover:bg-accent-hover px-4 h-10;
+}
+
+@utility btn-ghost {
+  @apply btn text-muted hover:text-fg hover:bg-surface-hover px-3 h-9;
+}
+
+@utility btn-outline {
+  @apply btn border border-border-default text-fg hover:bg-surface-hover hover:border-border-strong px-4 h-10;
+}
+
+@utility card {
+  @apply bg-surface border border-border-default rounded-2xl;
+}
+
+@utility field {
+  @apply w-full rounded-lg border border-border-default bg-surface px-3 py-2 text-sm text-fg
+    placeholder:text-subtle transition-colors outline-none
+    focus:border-accent focus:ring-2 focus:ring-accent/25;
+}
+
+@utility field-lg {
+  @apply field px-4 py-3 text-base;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-border-default
+    bg-surface px-3 py-1 text-xs font-medium text-muted;
+}
+
+/* Blinking caret used while awaiting the first streamed token. */
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.stream-caret::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background-color: var(--accent);
+  animation: caret-blink 1s step-end infinite;
+}
