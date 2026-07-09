@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import {
   ArrowRightLeft,
   Eraser,
@@ -80,6 +80,17 @@ function run() {
 function clearInput() {
   input.value = ''
 }
+
+// Keep the back-translation in view as it appears/streams (desktop bounded scroll).
+const outputScroll = ref<HTMLElement | null>(null)
+watch([isBackTranslating, backTranslation], () => {
+  if (isBackTranslating.value || backTranslation.value) {
+    nextTick(() => {
+      const el = outputScroll.value
+      if (el) el.scrollTop = el.scrollHeight
+    })
+  }
+})
 </script>
 
 <template>
@@ -139,7 +150,7 @@ function clearInput() {
     <!-- Panels -->
     <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto lg:flex-row lg:overflow-visible">
       <!-- Input -->
-      <section class="card flex min-h-[16rem] flex-col p-4 lg:min-h-0 lg:flex-1">
+      <section class="card flex min-h-[16rem] shrink-0 flex-col p-4 lg:min-h-0 lg:flex-1 lg:shrink">
         <div class="mb-2 flex items-center justify-between">
           <span class="flex items-center gap-1.5 text-xs font-medium text-muted">
             <SquarePen :size="14" /> 原文
@@ -189,15 +200,27 @@ function clearInput() {
       </section>
 
       <!-- Output -->
-      <section class="card flex min-h-[16rem] flex-col p-4 lg:min-h-0 lg:flex-1">
+      <section class="card flex min-h-[16rem] shrink-0 flex-col p-4 lg:min-h-0 lg:flex-1 lg:shrink">
         <div class="mb-2 flex items-center justify-between">
           <span class="flex items-center gap-1.5 text-xs font-medium text-muted">
             <Sparkles :size="14" /> 译文
           </span>
-          <CopyButton v-if="result.translation" :text="result.translation" />
+          <div class="flex items-center gap-1">
+            <button
+              v-if="result.translation && !isTranslating"
+              type="button"
+              class="btn-ghost h-8 px-2.5"
+              :disabled="isBackTranslating"
+              @click="backTranslate"
+            >
+              <Repeat2 :size="14" :class="isBackTranslating ? 'animate-spin' : ''" />
+              <span class="text-xs">{{ backTranslation ? '重新回译' : '回译' }}</span>
+            </button>
+            <CopyButton v-if="result.translation" :text="result.translation" />
+          </div>
         </div>
 
-        <div class="min-h-0 flex-1 overflow-y-auto">
+        <div ref="outputScroll" class="flex-1 lg:min-h-0 lg:overflow-y-auto">
           <ErrorBanner
             v-if="error"
             :message="error"
@@ -221,46 +244,32 @@ function clearInput() {
           </div>
 
           <TranslationOutput v-else :result="result" :streaming="isTranslating" />
-        </div>
 
-        <!-- Back-translation -->
-        <div
-          v-if="result.translation && !isTranslating"
-          class="mt-3 shrink-0 border-t border-border-default pt-3"
-        >
-          <div class="flex items-center justify-between">
+          <!-- Back-translation result: shares the scroll flow with the translation -->
+          <div
+            v-if="(backTranslation || isBackTranslating || backError) && !isTranslating"
+            class="mt-4 border-t border-border-default pt-3"
+          >
             <span class="flex items-center gap-1.5 text-xs font-medium text-muted">
               <Repeat2 :size="14" /> 回译验证
             </span>
-            <button
-              type="button"
-              class="btn-outline h-10"
-              :disabled="isBackTranslating"
-              @click="backTranslate"
-            >
-              <Repeat2 :size="16" :class="isBackTranslating ? 'animate-spin' : ''" />
-              {{ backTranslation ? '重新回译' : '回译' }}
-            </button>
-          </div>
 
-          <ErrorBanner
-            v-if="backError"
-            class="mt-2"
-            :message="backError"
-            retryable
-            @retry="backTranslate"
-          />
-          <p
-            v-else-if="isBackTranslating && !backTranslation"
-            class="mt-2 text-sm text-muted"
-          >
-            <span class="stream-caret">正在回译</span>
-          </p>
-          <p
-            v-else-if="backTranslation"
-            class="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted"
-            :class="isBackTranslating ? 'stream-caret' : ''"
-          >{{ backTranslation }}</p>
+            <ErrorBanner
+              v-if="backError"
+              class="mt-2"
+              :message="backError"
+              retryable
+              @retry="backTranslate"
+            />
+            <p v-else-if="isBackTranslating && !backTranslation" class="mt-2 text-sm text-muted">
+              <span class="stream-caret">正在回译</span>
+            </p>
+            <p
+              v-else-if="backTranslation"
+              class="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted"
+              :class="isBackTranslating ? 'stream-caret' : ''"
+            >{{ backTranslation }}</p>
+          </div>
         </div>
       </section>
     </div>
