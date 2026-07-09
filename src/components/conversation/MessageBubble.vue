@@ -58,7 +58,9 @@ async function copy() {
           </span>
         </div>
 
-        <div class="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+        <div
+          class="flex items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+        >
           <button
             type="button"
             class="rounded p-1 hover:bg-surface-hover hover:text-fg"

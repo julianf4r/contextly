@@ -92,7 +92,6 @@ export function useTranslate() {
       settings.prompts.single,
       payload.sourceLang,
       payload.targetLang,
-      settings.verbosity,
       { gender: payload.gender, toneId: payload.toneId },
     )
 

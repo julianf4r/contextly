@@ -4,6 +4,7 @@ export { llmProvider } from './provider'
 export {
   buildSinglePrompt,
   buildConversationPrompt,
+  buildConversationHistory,
   buildBackTranslationPrompt,
   buildSpeakerContext,
   toneInstruction,

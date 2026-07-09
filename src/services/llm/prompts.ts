@@ -1,14 +1,10 @@
 /**
  * Compose the final system prompts from the user-editable templates plus the
- * runtime placeholders (languages, verbosity, tone, speaker context).
+ * runtime placeholders (languages, tone, speaker context).
  */
-import type { Gender, SpeakerProfile, Verbosity } from '@/types'
+import type { Gender, Party, SpeakerProfile } from '@/types'
 import { languageEnglish } from '@/constants/languages'
-import {
-  TONE_INCOMING,
-  VERBOSITY_CONCISE,
-  VERBOSITY_DETAILED,
-} from '@/constants/prompts'
+import { TONE_INCOMING } from '@/constants/prompts'
 import { findTone } from '@/constants/tones'
 
 function interpolate(template: string, vars: Record<string, string>): string {
@@ -50,13 +46,11 @@ export function buildSinglePrompt(
   template: string,
   sourceCode: string,
   targetCode: string,
-  verbosity: Verbosity,
   style?: TranslationStyle,
 ): string {
   const base = interpolate(template, {
     SOURCE_LANG: languageEnglish(sourceCode),
     TARGET_LANG: languageEnglish(targetCode),
-    VERBOSITY: verbosity === 'detailed' ? VERBOSITY_DETAILED : VERBOSITY_CONCISE,
   })
   const block = buildStyleBlock(style)
   return block ? `${base}\n\n${block}` : base
@@ -84,19 +78,41 @@ export function buildSpeakerContext(sender: SpeakerProfile, recipient: SpeakerPr
   )}\n`
 }
 
+/** One prior message, reduced to just the info needed for context. */
+export interface HistoryEntry {
+  party: Party
+  original: string
+  language: string
+}
+
+/**
+ * Build a background block of recent messages (originals only) so the model can
+ * translate the current message with conversational context. Returns '' when
+ * there's no history.
+ */
+export function buildConversationHistory(entries: HistoryEntry[]): string {
+  if (!entries.length) return ''
+  const lines = entries.map((e) => `- [${languageEnglish(e.language)}] ${e.original}`)
+  return `\nRecent messages exchanged so far (oldest first), for context only — do not translate them or repeat them in your reply:\n${lines.join(
+    '\n',
+  )}\n`
+}
+
 export function buildConversationPrompt(
   template: string,
   sourceCode: string,
   targetCode: string,
   toneInstruction: string,
   context: string,
+  history = '',
 ): string {
-  return interpolate(template, {
+  const base = interpolate(template, {
     SOURCE_LANG: languageEnglish(sourceCode),
     TARGET_LANG: languageEnglish(targetCode),
     TONE: toneInstruction,
     CONTEXT: context,
   })
+  return history ? `${base}\n${history}` : base
 }
 
 /** Tone instruction for an outgoing message (by tone id) or an incoming one. */

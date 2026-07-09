@@ -1,29 +1,40 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildBackTranslationPrompt,
+  buildConversationHistory,
   buildSinglePrompt,
   buildSpeakerContext,
   toneInstruction,
 } from './prompts'
-import {
-  DEFAULT_BACK_TRANSLATION_PROMPT,
-  DEFAULT_SINGLE_PROMPT,
-  VERBOSITY_DETAILED,
-} from '@/constants/prompts'
+import { DEFAULT_BACK_TRANSLATION_PROMPT, DEFAULT_SINGLE_PROMPT } from '@/constants/prompts'
 import type { SpeakerProfile } from '@/types'
 
 describe('buildSinglePrompt', () => {
-  it('interpolates languages and the concise verbosity block', () => {
-    const prompt = buildSinglePrompt(DEFAULT_SINGLE_PROMPT, 'zh', 'en', 'concise')
-    expect(prompt).toContain('from Simplified Chinese into English')
-    expect(prompt).toContain('Return only the translated text.')
+  it('interpolates the source and target languages', () => {
+    const prompt = buildSinglePrompt(DEFAULT_SINGLE_PROMPT, 'zh', 'en')
+    expect(prompt).toContain('Simplified Chinese to English translator')
     expect(prompt).not.toContain('{{')
   })
 
-  it('resolves auto-detect and injects the detailed instructions', () => {
-    const prompt = buildSinglePrompt(DEFAULT_SINGLE_PROMPT, 'auto', 'ja', 'detailed')
-    expect(prompt).toContain('from the detected source language into Japanese')
-    expect(prompt).toContain(VERBOSITY_DETAILED)
+  it('resolves auto-detect for the source language', () => {
+    const prompt = buildSinglePrompt(DEFAULT_SINGLE_PROMPT, 'auto', 'ja')
+    expect(prompt).toContain('the detected source language to Japanese translator')
+    expect(prompt).not.toContain('{{')
+  })
+})
+
+describe('buildConversationHistory', () => {
+  it('lists prior originals with their language, and omits translations', () => {
+    const block = buildConversationHistory([
+      { party: 'me', original: '你好', language: 'zh' },
+      { party: 'them', original: 'Hi there', language: 'en' },
+    ])
+    expect(block).toContain('[Simplified Chinese] 你好')
+    expect(block).toContain('[English] Hi there')
+  })
+
+  it('returns an empty string when there is no history', () => {
+    expect(buildConversationHistory([])).toBe('')
   })
 })
 

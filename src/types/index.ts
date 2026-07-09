@@ -2,9 +2,6 @@
  * Domain types shared across stores, services and components.
  * ------------------------------------------------------------------------- */
 
-/** Output detail level for single translation. */
-export type Verbosity = 'concise' | 'detailed'
-
 /** Theme preference; 'system' follows the OS `prefers-color-scheme`. */
 export type ThemePreference = 'light' | 'dark' | 'system'
 
@@ -46,7 +43,6 @@ export interface PromptSettings {
 /** General user settings persisted to LocalStorage. */
 export interface SettingsState {
   theme: ThemePreference
-  verbosity: Verbosity
   /** When true, views stretch to the full viewport width on desktop instead of a centered column. */
   fullWidth: boolean
   lastSourceLanguage: string

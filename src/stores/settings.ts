@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { reactive, ref, watch } from 'vue'
-import type { PromptSettings, SettingsState, ThemePreference, Verbosity } from '@/types'
+import type { PromptSettings, SettingsState, ThemePreference } from '@/types'
 import { DEFAULT_PROMPTS, type PromptKey } from '@/constants/prompts'
 import {
   DEFAULT_SOURCE_LANGUAGE,
@@ -12,7 +12,6 @@ import { readJSON, writeJSON } from '@/services/storage/local'
 function defaultSettings(): SettingsState {
   return {
     theme: 'system',
-    verbosity: 'concise',
     fullWidth: false,
     lastSourceLanguage: DEFAULT_SOURCE_LANGUAGE,
     lastTargetLanguage: DEFAULT_TARGET_LANGUAGE,
@@ -36,7 +35,6 @@ export const useSettingsStore = defineStore('settings', () => {
   const initial = loadSettings()
 
   const theme = ref<ThemePreference>(initial.theme)
-  const verbosity = ref<Verbosity>(initial.verbosity)
   const fullWidth = ref(initial.fullWidth)
   const lastSourceLanguage = ref(initial.lastSourceLanguage)
   const lastTargetLanguage = ref(initial.lastTargetLanguage)
@@ -46,7 +44,6 @@ export const useSettingsStore = defineStore('settings', () => {
   function snapshot(): SettingsState {
     return {
       theme: theme.value,
-      verbosity: verbosity.value,
       fullWidth: fullWidth.value,
       lastSourceLanguage: lastSourceLanguage.value,
       lastTargetLanguage: lastTargetLanguage.value,
@@ -59,7 +56,6 @@ export const useSettingsStore = defineStore('settings', () => {
   watch(
     [
       theme,
-      verbosity,
       fullWidth,
       lastSourceLanguage,
       lastTargetLanguage,
@@ -72,10 +68,6 @@ export const useSettingsStore = defineStore('settings', () => {
 
   function setTheme(value: ThemePreference) {
     theme.value = value
-  }
-
-  function setVerbosity(value: Verbosity) {
-    verbosity.value = value
   }
 
   function setFullWidth(value: boolean) {
@@ -105,14 +97,12 @@ export const useSettingsStore = defineStore('settings', () => {
 
   return {
     theme,
-    verbosity,
     fullWidth,
     lastSourceLanguage,
     lastTargetLanguage,
     backTranslationLanguage,
     prompts,
     setTheme,
-    setVerbosity,
     setFullWidth,
     setBackTranslationLanguage,
     rememberLanguages,

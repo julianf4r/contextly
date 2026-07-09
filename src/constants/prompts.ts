@@ -5,7 +5,6 @@
  * Templates use double-brace placeholders that are interpolated at request time:
  *   {{SOURCE_LANG}}  – source language (English name, or "the detected source language")
  *   {{TARGET_LANG}}  – target language (English name)
- *   {{VERBOSITY}}    – output-detail instruction block (single translation only)
  *   {{CONTEXT}}      – speaker background info (conversation only)
  *   {{TONE}}         – tone / register instruction (conversation only)
  *   {{BACK_TARGET}}  – target language for back-translation
@@ -14,30 +13,13 @@
  * read the exact prompt that will be sent.
  */
 
-export const DEFAULT_SINGLE_PROMPT = `You are a professional {{SOURCE_LANG}} to {{TARGET_LANG}} translator. Your goal is to accurately convey the meaning and nuances of the original {{SOURCE_LANG}} text while adhering to {{TARGET_LANG}} grammar, vocabulary, and cultural sensitivities..
+export const DEFAULT_SINGLE_PROMPT = `You are a professional {{SOURCE_LANG}} to {{TARGET_LANG}} translator. Your goal is to accurately convey the meaning and nuances of the original {{SOURCE_LANG}} text while adhering to {{TARGET_LANG}} grammar, vocabulary, and cultural sensitivities.
 
 Rules:
 - Preserve the original paragraph and line-break structure exactly. Translate each paragraph in order and keep the same blank lines between them.
 - Produce natural, idiomatic {{TARGET_LANG}} rather than a literal word-for-word rendering.
 - Keep proper nouns, code, URLs and numbers intact unless they clearly need localization.
-- Output only the translation itself, with no preamble, quotes, or commentary.
-
-{{VERBOSITY}}`
-
-export const VERBOSITY_CONCISE = `Return only the translated text.`
-
-export const VERBOSITY_DETAILED = `In addition to the translation, provide brief study notes. Format your entire reply using EXACTLY these section markers, each on its own line, in this order. Omit a section entirely if it would be empty.
-
-[[TRANSLATION]]
-<the translation, preserving paragraph structure>
-[[NOTES]]
-- <short grammar or usage notes>
-[[ALTERNATIVES]]
-- <one or two alternative phrasings>
-[[VOCAB]]
-- <term> — <concise explanation>
-
-Always begin your reply with the [[TRANSLATION]] marker.`
+- Output only the translation itself, with no preamble, quotes, or commentary.`
 
 export const DEFAULT_CONVERSATION_PROMPT = `You are a real-time interpreter relaying messages between two people in a conversation.
 {{CONTEXT}}

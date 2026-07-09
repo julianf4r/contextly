@@ -12,6 +12,7 @@ import { useSettingsStore } from './settings'
 import { useHistoryStore } from './history'
 import {
   buildBackTranslationPrompt,
+  buildConversationHistory,
   buildConversationPrompt,
   buildSpeakerContext,
   llmProvider,
@@ -132,12 +133,25 @@ export const useConversationStore = defineStore('conversation', () => {
     const sender = message.party === 'me' ? session.setup.me : session.setup.them
     const recipient = message.party === 'me' ? session.setup.them : session.setup.me
 
+    // Up to the 10 messages immediately preceding this one (both parties),
+    // originals only, as background context for the translation.
+    const index = session.messages.findIndex((m) => m.id === message.id)
+    const priorMessages = index === -1 ? [] : session.messages.slice(Math.max(0, index - 10), index)
+    const history = buildConversationHistory(
+      priorMessages.map((m) => ({
+        party: m.party,
+        original: m.original,
+        language: m.party === 'me' ? session.setup.me.language : session.setup.them.language,
+      })),
+    )
+
     const systemPrompt = buildConversationPrompt(
       settings.prompts.conversation,
       sender.language,
       recipient.language,
       toneInstruction(message.party, message.toneId),
       buildSpeakerContext(sender, recipient),
+      history,
     )
 
     message.translation = ''

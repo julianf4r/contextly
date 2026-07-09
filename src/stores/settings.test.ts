@@ -15,7 +15,6 @@ describe('settings store', () => {
   it('starts from defaults', () => {
     const store = useSettingsStore()
     expect(store.theme).toBe('system')
-    expect(store.verbosity).toBe('concise')
     expect(store.prompts.single).toBe(DEFAULT_PROMPTS.single)
     expect(store.isPromptCustomized('single')).toBe(false)
   })
@@ -32,13 +31,11 @@ describe('settings store', () => {
 
   it('persists changes to localStorage', async () => {
     const store = useSettingsStore()
-    store.setVerbosity('detailed')
     store.setTheme('dark')
     store.rememberLanguages('ja', 'ko')
     await nextTick()
 
     const saved = readJSON<Record<string, unknown>>(STORAGE_KEYS.settings, {})
-    expect(saved.verbosity).toBe('detailed')
     expect(saved.theme).toBe('dark')
     expect(saved.lastSourceLanguage).toBe('ja')
     expect(saved.lastTargetLanguage).toBe('ko')
@@ -46,11 +43,11 @@ describe('settings store', () => {
 
   it('rehydrates persisted settings on a new store instance', async () => {
     const store = useSettingsStore()
-    store.setVerbosity('detailed')
+    store.setTheme('dark')
     await nextTick()
 
     setActivePinia(createPinia())
     const reloaded = useSettingsStore()
-    expect(reloaded.verbosity).toBe('detailed')
+    expect(reloaded.theme).toBe('dark')
   })
 })

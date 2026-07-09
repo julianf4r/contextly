@@ -20,7 +20,7 @@ import { useSettingsStore } from '@/stores/settings'
 import { AUTO_DETECT } from '@/constants/languages'
 import { TONES } from '@/constants/tones'
 import { countParagraphs } from '@/utils/text'
-import type { Gender, Verbosity } from '@/types'
+import type { Gender } from '@/types'
 
 const settings = useSettingsStore()
 const {
@@ -46,11 +46,6 @@ const toneId = ref('neutral')
 const canSwap = computed(() => sourceLang.value !== AUTO_DETECT)
 const charCount = computed(() => input.value.length)
 const paragraphCount = computed(() => countParagraphs(input.value))
-
-const verbosityOptions: { value: Verbosity; label: string }[] = [
-  { value: 'concise', label: '简洁' },
-  { value: 'detailed', label: '详细' },
-]
 
 const genderOptions: { value: Gender; label: string }[] = [
   { value: 'unspecified', label: '不限' },
@@ -103,24 +98,6 @@ watch([isBackTranslating, backTranslation], () => {
       <div>
         <h1 class="text-lg font-semibold tracking-tight">单次翻译</h1>
         <!-- <p class="mt-0.5 text-sm text-muted">支持多段落文本，逐字流式输出，可回译验证。</p> -->
-      </div>
-
-      <!-- Verbosity segmented control -->
-      <div class="inline-flex rounded-lg border border-border-default bg-surface-2 p-0.5">
-        <button
-          v-for="opt in verbosityOptions"
-          :key="opt.value"
-          type="button"
-          class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="
-            settings.verbosity === opt.value
-              ? 'bg-surface text-fg shadow-sm'
-              : 'text-muted hover:text-fg'
-          "
-          @click="settings.setVerbosity(opt.value)"
-        >
-          {{ opt.label }}
-        </button>
       </div>
     </header>
 
