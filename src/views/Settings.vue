@@ -212,7 +212,7 @@ const activeDef = computed(() => promptDefs.find((d) => d.key === activePromptKe
       </div>
 
       <p class="mt-6 pb-2 text-center text-xs text-subtle">
-        <Bot :size="13" class="mb-0.5 inline" /> Contextly · 纯前端翻译工具
+        <Bot :size="13" class="mb-0.5 inline" /> Contextly · Made by AI
       </p>
     </div>
   </div>

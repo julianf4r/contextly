@@ -43,19 +43,18 @@ const needsSetup = computed(() => !api.isMainConfigured)
       class="flex items-center justify-between border-b border-border-default bg-surface px-4 py-3 md:hidden"
     >
       <div class="flex items-center gap-2">
-        <img src="/favicon.svg" alt="" class="h-7 w-7" />
+        <img src="/favicon.png" alt="" class="h-7 w-7" />
         <span class="text-base font-semibold tracking-tight">Contextly</span>
       </div>
-      <ThemeToggle class="!w-auto" />
+      <ThemeToggle class="w-auto!" />
     </header>
 
     <!-- Desktop sidebar -->
     <aside class="hidden w-60 shrink-0 flex-col border-r border-border-default bg-surface md:flex">
       <div class="flex items-center gap-2.5 px-5 py-5">
-        <img src="/favicon.svg" alt="" class="h-8 w-8" />
+        <img src="/favicon.png" alt="" class="h-8 w-8" />
         <div class="leading-tight">
           <div class="text-[15px] font-semibold tracking-tight">Contextly</div>
-          <div class="text-[11px] text-subtle">语境翻译</div>
         </div>
       </div>
 
