@@ -30,9 +30,6 @@ const promptDefs: { key: PromptKey; title: string; description: string }[] = [
 
 const activePromptKey = ref<PromptKey>('single')
 const activeDef = computed(() => promptDefs.find((d) => d.key === activePromptKey.value)!)
-
-// Shown as example placeholder text; kept out of the template to avoid nested mustaches.
-const placeholderExample = '{{TARGET_LANG}}'
 </script>
 
 <template>

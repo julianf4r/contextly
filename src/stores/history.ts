@@ -64,15 +64,25 @@ export const useHistoryStore = defineStore('history', () => {
     setup: ConversationSetup
     messages: ConversationMessage[]
   }): Promise<string> {
+    const now = Date.now()
     const record: ConversationHistoryRecord = {
       id: newId(),
       kind: 'conversation',
-      createdAt: Date.now(),
+      createdAt: now,
+      updatedAt: now,
       ...input,
     }
     insertLocal(record)
     await putRecord(record)
     return record.id
+  }
+
+  /** Persist the current in-memory state of a conversation record (after direct mutation). */
+  async function persistConversation(id: string) {
+    const record = records.value.find((r) => r.id === id)
+    if (!record || record.kind !== 'conversation') return
+    record.updatedAt = Date.now()
+    await putRecord({ ...record })
   }
 
   /** Update an existing conversation record's messages (and setup). */
@@ -114,6 +124,7 @@ export const useHistoryStore = defineStore('history', () => {
     addSingle,
     addConversation,
     updateConversation,
+    persistConversation,
     setBackTranslation,
     remove,
     clear,

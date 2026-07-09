@@ -18,10 +18,13 @@ const filters: { value: Filter; label: string }[] = [
   { value: 'conversation', label: '对话' },
 ]
 
-const visible = computed(() => {
-  if (filter.value === 'all') return history.records
-  return history.records.filter((r) => r.kind === filter.value)
-})
+const visible = computed(() =>
+  history.records.filter((r) => {
+    // Hide empty conversation sessions (newly created, no messages yet).
+    if (r.kind === 'conversation' && r.messages.length === 0) return false
+    return filter.value === 'all' || r.kind === filter.value
+  }),
+)
 
 function confirmClear() {
   if (history.records.length && window.confirm('确定要清空全部历史记录吗？此操作不可撤销。')) {

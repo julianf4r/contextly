@@ -113,6 +113,10 @@ export interface ConversationHistoryRecord extends HistoryBase {
   kind: 'conversation'
   setup: ConversationSetup
   messages: ConversationMessage[]
+  /** Optional user-facing session title; UI falls back to a derived label. */
+  title?: string
+  /** Last time the session was touched, used for ordering sessions by recency. */
+  updatedAt?: number
 }
 
 export type HistoryRecord = SingleHistoryRecord | ConversationHistoryRecord
