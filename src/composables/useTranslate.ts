@@ -6,11 +6,12 @@ import { useHistoryStore } from '@/stores/history'
 import {
   buildBackTranslationPrompt,
   buildSinglePrompt,
-  isEngineConfigured,
   llmProvider,
   LlmError,
   parseTranslationResult,
 } from '@/services/llm'
+import { isEngineReady } from '@/services/engine'
+import { backTranslateWithGoogle } from '@/services/google/translate'
 import { AUTO_DETECT } from '@/constants/languages'
 import { isBlank, normalizeText } from '@/utils/text'
 
@@ -134,7 +135,7 @@ export function useTranslate() {
     const engine = apiConfig.effectiveBackTranslationEngine
     backError.value = null
 
-    if (!isEngineConfigured(engine)) {
+    if (!isEngineReady(engine)) {
       backError.value = '请先在「设置」中配置回译引擎。'
       return
     }
@@ -143,27 +144,37 @@ export function useTranslate() {
     backTranslation.value = ''
     backController = new AbortController()
 
-    // Target the original source language. When it was auto-detected, anchor the
-    // language with a short reference snippet from the original text.
-    const systemPrompt =
-      lastSourceLang === AUTO_DETECT
-        ? buildBackTranslationPrompt(settings.prompts.backTranslation, AUTO_DETECT) +
-          `\nWrite your output in the same language as this reference text (match its language only, do not copy its content): """${lastSourceText.slice(
-            0,
-            120,
-          )}"""`
-        : buildBackTranslationPrompt(settings.prompts.backTranslation, lastSourceLang)
-
     try {
-      await llmProvider.translate({
-        engine: { ...engine },
-        systemPrompt,
-        text: result.translation,
-        signal: backController.signal,
-        onToken: (delta) => {
-          backTranslation.value += delta
-        },
-      })
+      if (engine.provider === 'google') {
+        // Google Cloud Translation: non-streaming, no prompt.
+        backTranslation.value = await backTranslateWithGoogle(engine, {
+          translation: result.translation,
+          sourceCode: lastSourceLang,
+          originalText: lastSourceText,
+          signal: backController.signal,
+        })
+      } else {
+        // LLM path. Target the original source language; when it was auto-detected,
+        // anchor the language with a short reference snippet from the original text.
+        const systemPrompt =
+          lastSourceLang === AUTO_DETECT
+            ? buildBackTranslationPrompt(settings.prompts.backTranslation, AUTO_DETECT) +
+              `\nWrite your output in the same language as this reference text (match its language only, do not copy its content): """${lastSourceText.slice(
+                0,
+                120,
+              )}"""`
+            : buildBackTranslationPrompt(settings.prompts.backTranslation, lastSourceLang)
+
+        await llmProvider.translate({
+          engine: { ...engine },
+          systemPrompt,
+          text: result.translation,
+          signal: backController.signal,
+          onToken: (delta) => {
+            backTranslation.value += delta
+          },
+        })
+      }
 
       if (recordId) {
         await history.setBackTranslation(recordId, backTranslation.value)

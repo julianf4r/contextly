@@ -129,7 +129,7 @@ function clearInput() {
 
       <!-- Translation style: constrains how the translation is expressed -->
       <div class="ml-auto flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <span class="text-xs text-muted">译文性别</span>
+        <span class="text-xs text-muted">性别</span>
         <BaseSelect v-model="gender" :options="genderOptions" aria-label="译文性别" />
         <span class="text-xs text-muted">语气</span>
         <BaseSelect v-model="toneId" :options="toneOptions" aria-label="译文语气" />

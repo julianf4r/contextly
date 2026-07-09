@@ -68,7 +68,9 @@ const activeDef = computed(() => promptDefs.find((d) => d.key === activePromptKe
               </span>
               <div class="flex-1">
                 <h2 class="text-sm font-semibold">回译引擎</h2>
-                <p class="text-xs text-muted">用于回译验证，可复用主引擎或单独配置。</p>
+                <p class="text-xs text-muted">
+                  用于回译验证，可复用主引擎、单独配置 OpenAI 兼容接口，或改用 Google 云翻译。
+                </p>
               </div>
             </div>
 
@@ -86,6 +88,7 @@ const activeDef = computed(() => promptDefs.find((d) => d.key === activePromptKe
               v-if="!api.backTranslationSameAsMain"
               :engine="api.backTranslation"
               show-presets
+              allow-provider
             />
           </section>
         </div>

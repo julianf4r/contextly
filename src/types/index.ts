@@ -8,8 +8,18 @@ export type Verbosity = 'concise' | 'detailed'
 /** Theme preference; 'system' follows the OS `prefers-color-scheme`. */
 export type ThemePreference = 'light' | 'dark' | 'system'
 
-/** Configuration for one OpenAI-compatible engine (main or back-translation). */
+/** Translation backend kind for an engine. */
+export type EngineProvider = 'openai' | 'google'
+
+/**
+ * Configuration for one engine (main or back-translation).
+ * - 'openai': OpenAI-compatible chat endpoint (uses baseUrl + apiKey + model).
+ * - 'google': Google Cloud Translation v2 (uses apiKey only; baseUrl/model ignored).
+ * `provider` is optional for backward compatibility with older persisted configs
+ * (treated as 'openai' when absent).
+ */
 export interface EngineConfig {
+  provider?: EngineProvider
   baseUrl: string
   apiKey: string
   model: string

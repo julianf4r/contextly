@@ -4,9 +4,10 @@ import type { ApiConfigState, EngineConfig } from '@/types'
 import { STORAGE_KEYS } from '@/services/storage/keys'
 import { readJSON, writeJSON } from '@/services/storage/local'
 import { isEngineConfigured } from '@/services/llm/client'
+import { isEngineReady } from '@/services/engine'
 
 function emptyEngine(): EngineConfig {
-  return { baseUrl: '', apiKey: '', model: '' }
+  return { provider: 'openai', baseUrl: '', apiKey: '', model: '' }
 }
 
 function defaultConfig(): ApiConfigState {
@@ -53,7 +54,7 @@ export const useApiConfigStore = defineStore('apiConfig', () => {
 
   const isMainConfigured = computed(() => isEngineConfigured(main))
   const isBackTranslationConfigured = computed(() =>
-    isEngineConfigured(effectiveBackTranslationEngine.value),
+    isEngineReady(effectiveBackTranslationEngine.value),
   )
 
   function updateMain(patch: Partial<EngineConfig>) {
