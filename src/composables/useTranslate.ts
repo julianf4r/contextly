@@ -144,6 +144,11 @@ export function useTranslate() {
     backTranslation.value = ''
     backController = new AbortController()
 
+    // Resolve the back-translation target: 'source' means the original source
+    // language; otherwise a user-picked concrete language.
+    const explicitLang = settings.backTranslationLanguage
+    const useExplicit = explicitLang !== 'source'
+
     try {
       if (engine.provider === 'google') {
         // Google Cloud Translation: non-streaming, no prompt.
@@ -151,13 +156,15 @@ export function useTranslate() {
           translation: result.translation,
           sourceCode: lastSourceLang,
           originalText: lastSourceText,
+          explicitTarget: useExplicit ? explicitLang : undefined,
           signal: backController.signal,
         })
       } else {
-        // LLM path. Target the original source language; when it was auto-detected,
-        // anchor the language with a short reference snippet from the original text.
-        const systemPrompt =
-          lastSourceLang === AUTO_DETECT
+        // LLM path. Target the chosen language, or the original source language;
+        // for an auto-detected source, anchor with a short reference snippet.
+        const systemPrompt = useExplicit
+          ? buildBackTranslationPrompt(settings.prompts.backTranslation, explicitLang)
+          : lastSourceLang === AUTO_DETECT
             ? buildBackTranslationPrompt(settings.prompts.backTranslation, AUTO_DETECT) +
               `\nWrite your output in the same language as this reference text (match its language only, do not copy its content): """${lastSourceText.slice(
                 0,

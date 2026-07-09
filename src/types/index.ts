@@ -51,6 +51,8 @@ export interface SettingsState {
   fullWidth: boolean
   lastSourceLanguage: string
   lastTargetLanguage: string
+  /** Back-translation target: 'source' (back into the original source language) or a language code. */
+  backTranslationLanguage: string
   prompts: PromptSettings
 }
 
@@ -94,6 +96,8 @@ export interface ConversationMessage {
   original: string
   /** The translated text shown to the other side. */
   translation: string
+  /** Optional back-translation of `translation`, run on demand. */
+  backTranslation?: string
   /** Tone id applied to an outgoing message; undefined for incoming messages. */
   toneId?: string
   createdAt: number

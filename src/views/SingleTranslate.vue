@@ -150,8 +150,8 @@ watch([isBackTranslating, backTranslation], () => {
     <!-- Panels -->
     <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto lg:flex-row lg:overflow-visible">
       <!-- Input -->
-      <section class="card flex min-h-[16rem] shrink-0 flex-col p-4 lg:min-h-0 lg:flex-1 lg:shrink">
-        <div class="mb-2 flex items-center justify-between">
+      <section class="card flex min-h-64 shrink-0 flex-col p-4 lg:min-h-0 lg:flex-1 lg:shrink">
+        <div class="mb-2 flex h-8 items-center justify-between">
           <span class="flex items-center gap-1.5 text-xs font-medium text-muted">
             <SquarePen :size="14" /> 原文
           </span>
@@ -167,7 +167,7 @@ watch([isBackTranslating, backTranslation], () => {
 
         <AutoTextarea
           v-model="input"
-          placeholder="输入要翻译的文本，支持多段落。按 Ctrl/Cmd + Enter 翻译。"
+          placeholder="输入要翻译的文本。按 Ctrl/Cmd + Enter 翻译。"
           :min-rows="8"
           :max-height="480"
           submit-on="ctrl-enter"
@@ -200,8 +200,8 @@ watch([isBackTranslating, backTranslation], () => {
       </section>
 
       <!-- Output -->
-      <section class="card flex min-h-[16rem] shrink-0 flex-col p-4 lg:min-h-0 lg:flex-1 lg:shrink">
-        <div class="mb-2 flex items-center justify-between">
+      <section class="card flex min-h-64 shrink-0 flex-col p-4 lg:min-h-0 lg:flex-1 lg:shrink">
+        <div class="mb-2 flex h-8 items-center justify-between">
           <span class="flex items-center gap-1.5 text-xs font-medium text-muted">
             <Sparkles :size="14" /> 译文
           </span>
@@ -266,7 +266,7 @@ watch([isBackTranslating, backTranslation], () => {
             </p>
             <p
               v-else-if="backTranslation"
-              class="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted"
+              class="mt-2 whitespace-pre-wrap wrap-break-words text-sm leading-relaxed text-muted"
               :class="isBackTranslating ? 'stream-caret' : ''"
             >{{ backTranslation }}</p>
           </div>

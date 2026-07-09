@@ -3,13 +3,20 @@ import { computed, ref } from 'vue'
 import { Bot, Monitor, Moon, Palette, Repeat2, Server, Sun, WandSparkles } from '@lucide/vue'
 import EngineForm from '@/components/settings/EngineForm.vue'
 import PromptEditor from '@/components/settings/PromptEditor.vue'
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import { useApiConfigStore } from '@/stores/apiConfig'
 import { useSettingsStore } from '@/stores/settings'
+import { LANGUAGES } from '@/constants/languages'
 import type { ThemePreference } from '@/types'
 import type { PromptKey } from '@/constants/prompts'
 
 const api = useApiConfigStore()
 const settings = useSettingsStore()
+
+const backLangOptions = [
+  { value: 'source', label: '原文语言' },
+  ...LANGUAGES.map((l) => ({ value: l.code, label: l.label })),
+]
 
 const themeOptions: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
   { value: 'system', label: '跟随系统', icon: Monitor },
@@ -77,12 +84,25 @@ const activeDef = computed(() => promptDefs.find((d) => d.key === activePromptKe
             <label class="mb-3 flex cursor-pointer items-center gap-2.5 rounded-lg bg-surface-2 px-3 py-2.5">
               <input
                 type="checkbox"
-                class="h-4 w-4 accent-[var(--accent)]"
+                class="h-4 w-4 accent-accent"
                 :checked="api.backTranslationSameAsMain"
                 @change="api.setBackTranslationSameAsMain(($event.target as HTMLInputElement).checked)"
               />
               <span class="text-sm text-fg">与主翻译引擎相同</span>
             </label>
+
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-sm text-fg">回译目标语言</span>
+                <p class="text-xs text-muted">默认回译为原文语言，也可固定为某种语言。</p>
+              </div>
+              <BaseSelect
+                :model-value="settings.backTranslationLanguage"
+                :options="backLangOptions"
+                aria-label="回译目标语言"
+                @update:model-value="settings.setBackTranslationLanguage"
+              />
+            </div>
 
             <EngineForm
               v-if="!api.backTranslationSameAsMain"

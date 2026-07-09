@@ -16,6 +16,7 @@ function defaultSettings(): SettingsState {
     fullWidth: false,
     lastSourceLanguage: DEFAULT_SOURCE_LANGUAGE,
     lastTargetLanguage: DEFAULT_TARGET_LANGUAGE,
+    backTranslationLanguage: 'source',
     prompts: { ...DEFAULT_PROMPTS },
   }
 }
@@ -39,6 +40,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const fullWidth = ref(initial.fullWidth)
   const lastSourceLanguage = ref(initial.lastSourceLanguage)
   const lastTargetLanguage = ref(initial.lastTargetLanguage)
+  const backTranslationLanguage = ref(initial.backTranslationLanguage)
   const prompts = reactive<PromptSettings>({ ...initial.prompts })
 
   function snapshot(): SettingsState {
@@ -48,13 +50,22 @@ export const useSettingsStore = defineStore('settings', () => {
       fullWidth: fullWidth.value,
       lastSourceLanguage: lastSourceLanguage.value,
       lastTargetLanguage: lastTargetLanguage.value,
+      backTranslationLanguage: backTranslationLanguage.value,
       prompts: { ...prompts },
     }
   }
 
   // Persist on any change.
   watch(
-    [theme, verbosity, fullWidth, lastSourceLanguage, lastTargetLanguage, prompts],
+    [
+      theme,
+      verbosity,
+      fullWidth,
+      lastSourceLanguage,
+      lastTargetLanguage,
+      backTranslationLanguage,
+      prompts,
+    ],
     () => writeJSON(STORAGE_KEYS.settings, snapshot()),
     { deep: true },
   )
@@ -69,6 +80,10 @@ export const useSettingsStore = defineStore('settings', () => {
 
   function setFullWidth(value: boolean) {
     fullWidth.value = value
+  }
+
+  function setBackTranslationLanguage(value: string) {
+    backTranslationLanguage.value = value
   }
 
   function rememberLanguages(source: string, target: string) {
@@ -94,10 +109,12 @@ export const useSettingsStore = defineStore('settings', () => {
     fullWidth,
     lastSourceLanguage,
     lastTargetLanguage,
+    backTranslationLanguage,
     prompts,
     setTheme,
     setVerbosity,
     setFullWidth,
+    setBackTranslationLanguage,
     rememberLanguages,
     updatePrompt,
     resetPrompt,

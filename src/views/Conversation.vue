@@ -303,8 +303,10 @@ watch(() => conv.activeId, scrollToBottom)
         :key="m.id"
         :message="m"
         :streaming="conv.streamingId === m.id"
+        :back-translating="conv.backTranslatingId === m.id"
         @remove="conv.removeMessage"
         @retry="conv.retryMessage"
+        @back-translate="conv.backTranslateMessage"
       />
     </div>
 

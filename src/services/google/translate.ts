@@ -129,12 +129,21 @@ export async function googleDetect(
  */
 export async function backTranslateWithGoogle(
   engine: EngineConfig,
-  opts: { translation: string; sourceCode: string; originalText: string; signal?: AbortSignal },
+  opts: {
+    translation: string
+    sourceCode: string
+    originalText: string
+    /** Concrete target language code to force; overrides the source-language default. */
+    explicitTarget?: string
+    signal?: AbortSignal
+  },
 ): Promise<string> {
   const apiKey = engine.apiKey
 
   let target: string
-  if (opts.sourceCode === AUTO_DETECT) {
+  if (opts.explicitTarget) {
+    target = toGoogleCode(opts.explicitTarget)
+  } else if (opts.sourceCode === AUTO_DETECT) {
     target = (await googleDetect(apiKey, opts.originalText.slice(0, 500), opts.signal)) || 'en'
   } else {
     target = toGoogleCode(opts.sourceCode)

@@ -11,12 +11,15 @@ import { useApiConfigStore } from './apiConfig'
 import { useSettingsStore } from './settings'
 import { useHistoryStore } from './history'
 import {
+  buildBackTranslationPrompt,
   buildConversationPrompt,
   buildSpeakerContext,
   llmProvider,
   LlmError,
   toneInstruction,
 } from '@/services/llm'
+import { isEngineReady } from '@/services/engine'
+import { backTranslateWithGoogle } from '@/services/google/translate'
 import { DEFAULT_TONE_ID } from '@/constants/tones'
 import { isBlank, normalizeText } from '@/utils/text'
 
@@ -52,8 +55,10 @@ export const useConversationStore = defineStore('conversation', () => {
   const activeId = ref<string | null>(null)
   const isSending = ref(false)
   const streamingId = ref<string | null>(null)
+  const backTranslatingId = ref<string | null>(null)
   const error = ref<string | null>(null)
   let controller: AbortController | null = null
+  let backController: AbortController | null = null
 
   /** Sessions ordered by most-recently-used first. */
   const sessions = computed<ConversationHistoryRecord[]>(() =>
@@ -209,10 +214,66 @@ export const useConversationStore = defineStore('conversation', () => {
     await persist()
   }
 
+  /** Back-translate one message's translation, using the settings engine + target language. */
+  async function backTranslateMessage(id: string) {
+    const session = active.value
+    if (!session) return
+    const message = session.messages.find((m) => m.id === id)
+    if (!message || !message.translation) return
+
+    const engine = api.effectiveBackTranslationEngine
+    if (!isEngineReady(engine)) {
+      error.value = '请先在「设置」中配置回译引擎。'
+      return
+    }
+    error.value = null
+
+    // Target: 'source' → the message's original (sender) language; else the chosen language.
+    const senderLang =
+      message.party === 'me' ? session.setup.me.language : session.setup.them.language
+    const explicitLang = settings.backTranslationLanguage
+    const target = explicitLang !== 'source' ? explicitLang : senderLang
+
+    message.backTranslation = ''
+    backTranslatingId.value = id
+    backController = new AbortController()
+
+    try {
+      if (engine.provider === 'google') {
+        message.backTranslation = await backTranslateWithGoogle(engine, {
+          translation: message.translation,
+          sourceCode: senderLang,
+          originalText: message.original,
+          explicitTarget: target,
+          signal: backController.signal,
+        })
+      } else {
+        const systemPrompt = buildBackTranslationPrompt(settings.prompts.backTranslation, target)
+        await llmProvider.translate({
+          engine: { ...engine },
+          systemPrompt,
+          text: message.translation,
+          signal: backController.signal,
+          onToken: (delta) => {
+            message.backTranslation = (message.backTranslation ?? '') + delta
+          },
+        })
+      }
+      await persist()
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
+      error.value = errorMessage(err)
+    } finally {
+      backTranslatingId.value = null
+      backController = null
+    }
+  }
+
   return {
     activeId,
     isSending,
     streamingId,
+    backTranslatingId,
     error,
     sessions,
     active,
@@ -227,5 +288,6 @@ export const useConversationStore = defineStore('conversation', () => {
     sendMessage,
     retryMessage,
     removeMessage,
+    backTranslateMessage,
   }
 })

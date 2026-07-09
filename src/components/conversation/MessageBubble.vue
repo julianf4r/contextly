@@ -1,13 +1,23 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, Copy, RotateCw, Trash2 } from '@lucide/vue'
+import { Check, Copy, Repeat2, RotateCw, Trash2 } from '@lucide/vue'
 import type { ConversationMessage } from '@/types'
 import { toneLabel } from '@/constants/tones'
 
-const props = defineProps<{ message: ConversationMessage; streaming?: boolean }>()
-defineEmits<{ remove: [id: string]; retry: [id: string] }>()
+const props = defineProps<{
+  message: ConversationMessage
+  streaming?: boolean
+  backTranslating?: boolean
+}>()
+defineEmits<{ remove: [id: string]; retry: [id: string]; 'back-translate': [id: string] }>()
 
 const isMine = computed(() => props.message.party === 'me')
+
+// Secondary text style (used for both the original and the back-translation).
+const secondaryClass = computed(() =>
+  isMine.value ? 'text-accent-contrast/70' : 'text-muted',
+)
+const dividerClass = computed(() => (isMine.value ? 'bg-white/25' : 'bg-border-default'))
 
 const copied = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -55,6 +65,15 @@ async function copy() {
           <button
             type="button"
             class="rounded p-1 hover:bg-surface-hover hover:text-fg disabled:opacity-40"
+            title="回译"
+            :disabled="backTranslating || streaming || !message.translation"
+            @click="$emit('back-translate', message.id)"
+          >
+            <Repeat2 :size="12" :class="backTranslating ? 'animate-spin' : ''" />
+          </button>
+          <button
+            type="button"
+            class="rounded p-1 hover:bg-surface-hover hover:text-fg disabled:opacity-40"
             title="重新翻译"
             :disabled="streaming"
             @click="$emit('retry', message.id)"
@@ -72,7 +91,7 @@ async function copy() {
         </div>
       </div>
 
-      <!-- Bubble: translation is primary, original shown underneath -->
+      <!-- Bubble: original on top, translation below, optional back-translation under that -->
       <div
         class="rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed shadow-sm"
         :class="
@@ -81,19 +100,35 @@ async function copy() {
             : 'rounded-bl-md border border-border-default bg-surface text-fg'
         "
       >
-        <!-- Original on top -->
-        <p
-          class="whitespace-pre-wrap break-words text-[13px]"
-          :class="isMine ? 'text-accent-contrast/70' : 'text-muted'"
-        >{{ message.original }}</p>
+        <!-- Original -->
+        <p class="whitespace-pre-wrap wrap-break-words text-[13px]" :class="secondaryClass">
+          {{ message.original }}
+        </p>
 
-        <div class="my-2 h-px" :class="isMine ? 'bg-white/25' : 'bg-border-default'" />
+        <div class="my-2 h-px" :class="dividerClass" />
 
-        <!-- Translation below -->
+        <!-- Translation -->
         <p
-          class="whitespace-pre-wrap break-words"
+          class="whitespace-pre-wrap wrap-break-words"
           :class="streaming && !message.translation ? 'stream-caret' : ''"
         >{{ message.translation }}</p>
+
+        <!-- Back-translation (same style as the original) -->
+        <template v-if="message.backTranslation || backTranslating">
+          <div class="my-2 h-px" :class="dividerClass" />
+          <p
+            v-if="backTranslating && !message.backTranslation"
+            class="text-[13px]"
+            :class="secondaryClass"
+          >
+            <span class="stream-caret">正在回译</span>
+          </p>
+          <p
+            v-else
+            class="whitespace-pre-wrap wrap-break-words text-[13px]"
+            :class="[secondaryClass, backTranslating ? 'stream-caret' : '']"
+          >{{ message.backTranslation }}</p>
+        </template>
       </div>
     </div>
   </div>
