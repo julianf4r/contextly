@@ -137,9 +137,9 @@ function clearInput() {
     </div>
 
     <!-- Panels -->
-    <div class="grid flex-1 gap-4 lg:grid-cols-2">
+    <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto lg:flex-row lg:overflow-visible">
       <!-- Input -->
-      <section class="card flex min-h-[16rem] flex-col p-4">
+      <section class="card flex min-h-[16rem] flex-col p-4 lg:min-h-0 lg:flex-1">
         <div class="mb-2 flex items-center justify-between">
           <span class="flex items-center gap-1.5 text-xs font-medium text-muted">
             <SquarePen :size="14" /> 原文
@@ -189,7 +189,7 @@ function clearInput() {
       </section>
 
       <!-- Output -->
-      <section class="card flex min-h-[16rem] flex-col p-4">
+      <section class="card flex min-h-[16rem] flex-col p-4 lg:min-h-0 lg:flex-1">
         <div class="mb-2 flex items-center justify-between">
           <span class="flex items-center gap-1.5 text-xs font-medium text-muted">
             <Sparkles :size="14" /> 译文
@@ -197,7 +197,7 @@ function clearInput() {
           <CopyButton v-if="result.translation" :text="result.translation" />
         </div>
 
-        <div class="flex-1 overflow-y-auto">
+        <div class="min-h-0 flex-1 overflow-y-auto">
           <ErrorBanner
             v-if="error"
             :message="error"
@@ -226,7 +226,7 @@ function clearInput() {
         <!-- Back-translation -->
         <div
           v-if="result.translation && !isTranslating"
-          class="mt-3 border-t border-border-default pt-3"
+          class="mt-3 shrink-0 border-t border-border-default pt-3"
         >
           <div class="flex items-center justify-between">
             <span class="flex items-center gap-1.5 text-xs font-medium text-muted">

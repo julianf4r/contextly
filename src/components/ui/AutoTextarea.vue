@@ -9,8 +9,10 @@ const props = withDefaults(
     maxHeight?: number
     /** 'enter' sends on Enter (Shift+Enter = newline); 'ctrl-enter' needs Cmd/Ctrl+Enter. */
     submitOn?: 'enter' | 'ctrl-enter' | 'none'
+    /** When false, the textarea keeps a fixed height (minRows) and scrolls instead of growing. */
+    autoGrow?: boolean
   }>(),
-  { placeholder: '', minRows: 2, maxHeight: 320, submitOn: 'none' },
+  { placeholder: '', minRows: 2, maxHeight: 320, submitOn: 'none', autoGrow: true },
 )
 
 const emit = defineEmits<{
@@ -21,6 +23,7 @@ const emit = defineEmits<{
 const el = ref<HTMLTextAreaElement | null>(null)
 
 function resize() {
+  if (!props.autoGrow) return
   const node = el.value
   if (!node) return
   node.style.height = 'auto'
@@ -58,6 +61,7 @@ defineExpose({ focus: () => el.value?.focus() })
     :placeholder="placeholder"
     :rows="minRows"
     class="field resize-none leading-relaxed"
+    :class="autoGrow ? '' : 'overflow-y-auto [scrollbar-gutter:stable]'"
     @input="onInput"
     @keydown="onKeydown"
   />

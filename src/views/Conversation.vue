@@ -289,7 +289,7 @@ watch(() => conv.activeId, scrollToBottom)
     </header>
 
     <!-- Messages -->
-    <div ref="scroller" class="min-h-0 flex-1 space-y-4 overflow-y-auto py-1">
+    <div ref="scroller" class="min-h-0 flex-1 space-y-4 overflow-y-auto py-1 pr-2">
       <div
         v-if="!conv.messages.length"
         class="flex h-full flex-col items-center justify-center gap-2 text-center text-subtle"

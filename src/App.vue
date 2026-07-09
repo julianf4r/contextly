@@ -88,15 +88,15 @@ const needsSetup = computed(() => !api.isMainConfigured)
     </aside>
 
     <!-- Main content -->
-    <main class="min-h-0 min-w-0 flex-1 overflow-hidden pb-16 md:pb-0">
+    <main class="min-h-0 min-w-0 flex-1 overflow-hidden">
       <KeepAlive>
         <component :is="currentComponent" class="h-full" />
       </KeepAlive>
     </main>
 
-    <!-- Mobile bottom nav -->
+    <!-- Mobile bottom nav: kept in normal flow so content never hides behind it -->
     <nav
-      class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-border-default bg-surface md:hidden"
+      class="grid shrink-0 grid-cols-4 border-t border-border-default bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <button
         v-for="tab in tabs"
