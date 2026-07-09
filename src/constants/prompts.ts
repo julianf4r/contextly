@@ -14,7 +14,7 @@
  * read the exact prompt that will be sent.
  */
 
-export const DEFAULT_SINGLE_PROMPT = `You are a professional translator. Translate the user's text from {{SOURCE_LANG}} into {{TARGET_LANG}}.
+export const DEFAULT_SINGLE_PROMPT = `You are a professional {{SOURCE_LANG}} to {{TARGET_LANG}} translator. Your goal is to accurately convey the meaning and nuances of the original {{SOURCE_LANG}} text while adhering to {{TARGET_LANG}} grammar, vocabulary, and cultural sensitivities..
 
 Rules:
 - Preserve the original paragraph and line-break structure exactly. Translate each paragraph in order and keep the same blank lines between them.

@@ -46,7 +46,7 @@ const activeDef = computed(() => promptDefs.find((d) => d.key === activePromptKe
     <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       <header class="mb-5">
         <h1 class="text-lg font-semibold tracking-tight">设置</h1>
-        <p class="mt-0.5 text-sm text-muted">所有配置仅保存在本地浏览器。</p>
+        <!-- <p class="mt-0.5 text-sm text-muted">所有配置仅保存在本地浏览器。</p> -->
       </header>
 
       <!-- Two fixed columns on wide screens; stack into one when narrow. -->
@@ -94,7 +94,7 @@ const activeDef = computed(() => promptDefs.find((d) => d.key === activePromptKe
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span class="text-sm text-fg">回译目标语言</span>
-                <p class="text-xs text-muted">默认回译为原文语言，也可固定为某种语言。</p>
+                <!-- <p class="text-xs text-muted">默认回译为原文语言，也可固定为某种语言。</p> -->
               </div>
               <BaseSelect
                 :model-value="settings.backTranslationLanguage"
@@ -147,7 +147,7 @@ const activeDef = computed(() => promptDefs.find((d) => d.key === activePromptKe
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span class="text-sm text-fg">界面宽度</span>
-                  <p class="text-xs text-muted">全宽模式让内容铺满屏幕（桌面端生效）。</p>
+                  <!-- <p class="text-xs text-muted">全宽模式让内容铺满屏幕（桌面端生效）。</p> -->
                 </div>
                 <div class="inline-flex rounded-lg border border-border-default bg-surface-2 p-0.5">
                   <button

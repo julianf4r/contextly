@@ -102,7 +102,7 @@ watch([isBackTranslating, backTranslation], () => {
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-lg font-semibold tracking-tight">单次翻译</h1>
-        <p class="mt-0.5 text-sm text-muted">支持多段落文本，逐字流式输出，可回译验证。</p>
+        <!-- <p class="mt-0.5 text-sm text-muted">支持多段落文本，逐字流式输出，可回译验证。</p> -->
       </div>
 
       <!-- Verbosity segmented control -->

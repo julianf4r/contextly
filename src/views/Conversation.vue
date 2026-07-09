@@ -162,7 +162,7 @@ watch(() => conv.activeId, scrollToBottom)
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-lg font-semibold tracking-tight">对话翻译</h1>
-          <p class="mt-0.5 text-sm text-muted">双方各自输入，实时翻译成对方的语言。</p>
+          <!-- <p class="mt-0.5 text-sm text-muted">双方各自输入，实时翻译成对方的语言。</p> -->
         </div>
 
         <!-- Background setup: opens as a popover below the button -->
@@ -295,7 +295,7 @@ watch(() => conv.activeId, scrollToBottom)
         class="flex h-full flex-col items-center justify-center gap-2 text-center text-subtle"
       >
         <MessagesSquare :size="34" class="opacity-40" />
-        <p class="text-sm">在下方输入消息开始对话（左侧对方，右侧我方）</p>
+        <p class="text-sm">在下方输入消息开始对话</p>
       </div>
 
       <MessageBubble

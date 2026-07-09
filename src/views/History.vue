@@ -41,7 +41,7 @@ function confirmClear() {
     <header class="flex flex-wrap items-center justify-between gap-3 pb-4">
       <div>
         <h1 class="text-lg font-semibold tracking-tight">历史记录</h1>
-        <p class="mt-0.5 text-sm text-muted">保存在本地浏览器，不会上传到任何服务器。</p>
+        <!-- <p class="mt-0.5 text-sm text-muted">保存在本地浏览器，不会上传到任何服务器。</p> -->
       </div>
       <button
         type="button"
