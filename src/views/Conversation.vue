@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { MessagesSquare, Pencil, Plus, Settings2, Trash2, UserRound, Users } from '@lucide/vue'
 import LanguageSelect from '@/components/ui/LanguageSelect.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
@@ -47,8 +47,10 @@ const sessionOptions = computed(() =>
 const scroller = ref<HTMLElement | null>(null)
 function scrollToBottom() {
   nextTick(() => {
-    const el = scroller.value
-    if (el) el.scrollTop = el.scrollHeight
+    requestAnimationFrame(() => {
+      const el = scroller.value
+      if (el) el.scrollTop = el.scrollHeight
+    })
   })
 }
 
@@ -137,6 +139,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocPointer))
 /* ---- Lifecycle ----------------------------------------------------------- */
 
 onMounted(() => conv.ensureActive())
+onActivated(scrollToBottom)
 watch(
   () => history.loaded,
   (loaded) => {
@@ -183,9 +186,6 @@ watch(() => conv.activeId, scrollToBottom)
               v-if="showSetup && conv.setup"
               class="card absolute right-0 top-full z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] origin-top-right p-4 shadow-lg"
             >
-              <p class="mb-3 text-xs text-muted">
-                本会话的背景信息，帮助模型翻译时参考称谓与语气。
-              </p>
               <div class="space-y-3">
                 <div>
                   <span class="flex items-center gap-1.5 text-sm font-medium text-fg">

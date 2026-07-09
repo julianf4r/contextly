@@ -108,7 +108,7 @@ function applyPreset(baseUrl: string, modelHint?: string) {
     </div>
 
     <p v-if="isGoogle" class="text-xs text-muted">
-      使用 Google Cloud Translation API（v2），仅需 API Key，密钥通过请求头发送。请在 GCP
+      使用 Google Cloud Translation API（v2），仅需 API Key。请在 GCP
       控制台启用 Cloud Translation API 并限制该密钥。回译为纯直译，不支持流式与详细模式。
     </p>
   </div>

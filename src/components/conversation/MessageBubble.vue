@@ -47,11 +47,16 @@ async function copy() {
       :class="isMine ? 'items-end' : 'items-start'"
     >
       <!-- Meta + actions -->
-      <div class="flex items-center gap-2 px-1 text-[11px] text-subtle">
-        <span>{{ isMine ? '我方' : '对方' }}</span>
-        <span v-if="isMine && message.toneId" class="text-accent-soft-fg">
-          {{ toneLabel(message.toneId) }}
-        </span>
+      <div
+        class="flex items-center gap-2 px-1 text-[11px] text-subtle"
+        :class="isMine ? 'flex-row-reverse' : ''"
+      >
+        <div class="flex items-center gap-2" :class="isMine ? 'justify-end text-right' : ''">
+          <span>{{ isMine ? '我方' : '对方' }}</span>
+          <span v-if="isMine && message.toneId" class="text-accent-soft-fg">
+            {{ toneLabel(message.toneId) }}
+          </span>
+        </div>
 
         <div class="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
           <button
