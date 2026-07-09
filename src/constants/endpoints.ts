@@ -12,6 +12,11 @@ export interface EndpointPreset {
 export const ENDPOINT_PRESETS: readonly EndpointPreset[] = [
   { label: 'OpenAI', baseUrl: 'https://api.openai.com/v1', modelHint: 'gpt-4o-mini' },
   {
+    label: 'Gemini',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    modelHint: 'gemini-2.5-flash-lite'
+  },
+  {
     label: 'OpenRouter',
     baseUrl: 'https://openrouter.ai/api/v1',
     modelHint: 'openai/gpt-4o-mini',

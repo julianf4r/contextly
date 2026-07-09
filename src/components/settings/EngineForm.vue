@@ -27,7 +27,7 @@ function setProvider(value: EngineProvider) {
 
 function applyPreset(baseUrl: string, modelHint?: string) {
   props.engine.baseUrl = baseUrl
-  if (modelHint && !props.engine.model.trim()) props.engine.model = modelHint
+  if (modelHint) props.engine.model = modelHint
 }
 </script>
 
