@@ -1,5 +1,5 @@
 import { computed, reactive, ref } from 'vue'
-import type { TranslationResult } from '@/types'
+import type { Gender, TranslationResult } from '@/types'
 import { useApiConfigStore } from '@/stores/apiConfig'
 import { useSettingsStore } from '@/stores/settings'
 import { useHistoryStore } from '@/stores/history'
@@ -67,6 +67,8 @@ export function useTranslate() {
     text: string
     sourceLang: string
     targetLang: string
+    gender?: Gender
+    toneId?: string
   }): Promise<void> {
     const text = normalizeText(payload.text)
     error.value = null
@@ -90,6 +92,7 @@ export function useTranslate() {
       payload.sourceLang,
       payload.targetLang,
       settings.verbosity,
+      { gender: payload.gender, toneId: payload.toneId },
     )
 
     let raw = ''

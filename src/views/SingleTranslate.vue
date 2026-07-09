@@ -10,6 +10,7 @@ import {
   X,
 } from '@lucide/vue'
 import LanguageSelect from '@/components/ui/LanguageSelect.vue'
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import AutoTextarea from '@/components/ui/AutoTextarea.vue'
 import CopyButton from '@/components/ui/CopyButton.vue'
 import ErrorBanner from '@/components/ui/ErrorBanner.vue'
@@ -17,8 +18,9 @@ import TranslationOutput from '@/components/translation/TranslationOutput.vue'
 import { useTranslate } from '@/composables/useTranslate'
 import { useSettingsStore } from '@/stores/settings'
 import { AUTO_DETECT } from '@/constants/languages'
+import { TONES } from '@/constants/tones'
 import { countParagraphs } from '@/utils/text'
-import type { Verbosity } from '@/types'
+import type { Gender, Verbosity } from '@/types'
 
 const settings = useSettingsStore()
 const {
@@ -38,6 +40,8 @@ const {
 const input = ref('')
 const sourceLang = ref(settings.lastSourceLanguage)
 const targetLang = ref(settings.lastTargetLanguage)
+const gender = ref<Gender>('unspecified')
+const toneId = ref('neutral')
 
 const canSwap = computed(() => sourceLang.value !== AUTO_DETECT)
 const charCount = computed(() => input.value.length)
@@ -48,6 +52,14 @@ const verbosityOptions: { value: Verbosity; label: string }[] = [
   { value: 'detailed', label: '详细' },
 ]
 
+const genderOptions: { value: Gender; label: string }[] = [
+  { value: 'unspecified', label: '不限' },
+  { value: 'male', label: '男性' },
+  { value: 'female', label: '女性' },
+]
+
+const toneOptions = TONES.map((t) => ({ value: t.id, label: t.label }))
+
 function swap() {
   if (!canSwap.value) return
   const s = sourceLang.value
@@ -56,7 +68,13 @@ function swap() {
 }
 
 function run() {
-  translate({ text: input.value, sourceLang: sourceLang.value, targetLang: targetLang.value })
+  translate({
+    text: input.value,
+    sourceLang: sourceLang.value,
+    targetLang: targetLang.value,
+    gender: gender.value,
+    toneId: toneId.value,
+  })
 }
 
 function clearInput() {
@@ -96,7 +114,7 @@ function clearInput() {
     </header>
 
     <!-- Language bar -->
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <LanguageSelect v-model="sourceLang" include-auto aria-label="源语言" />
       <button
         type="button"
@@ -108,6 +126,14 @@ function clearInput() {
         <ArrowRightLeft :size="16" />
       </button>
       <LanguageSelect v-model="targetLang" aria-label="目标语言" />
+
+      <!-- Translation style: constrains how the translation is expressed -->
+      <div class="ml-auto flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <span class="text-xs text-muted">译文性别</span>
+        <BaseSelect v-model="gender" :options="genderOptions" aria-label="译文性别" />
+        <span class="text-xs text-muted">语气</span>
+        <BaseSelect v-model="toneId" :options="toneOptions" aria-label="译文语气" />
+      </div>
     </div>
 
     <!-- Panels -->
@@ -208,11 +234,11 @@ function clearInput() {
             </span>
             <button
               type="button"
-              class="btn-ghost h-8 px-2.5 text-xs"
+              class="btn-outline h-10"
               :disabled="isBackTranslating"
               @click="backTranslate"
             >
-              <Repeat2 :size="14" :class="isBackTranslating ? 'animate-spin' : ''" />
+              <Repeat2 :size="16" :class="isBackTranslating ? 'animate-spin' : ''" />
               {{ backTranslation ? '重新回译' : '回译' }}
             </button>
           </div>

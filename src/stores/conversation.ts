@@ -106,6 +106,15 @@ export const useConversationStore = defineStore('conversation', () => {
     await persist()
   }
 
+  /** Rename a session; an empty title clears it (UI falls back to a derived label). */
+  async function renameSession(id: string, title: string) {
+    const session = sessions.value.find((s) => s.id === id)
+    if (!session) return
+    const trimmed = title.trim()
+    session.title = trimmed || undefined
+    await history.persistConversation(id)
+  }
+
   async function persist() {
     if (activeId.value) await history.persistConversation(activeId.value)
   }
@@ -214,6 +223,7 @@ export const useConversationStore = defineStore('conversation', () => {
     ensureActive,
     deleteSession,
     updateSpeaker,
+    renameSession,
     sendMessage,
     retryMessage,
     removeMessage,

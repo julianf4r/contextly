@@ -2,7 +2,7 @@
  * Compose the final system prompts from the user-editable templates plus the
  * runtime placeholders (languages, verbosity, tone, speaker context).
  */
-import type { SpeakerProfile, Verbosity } from '@/types'
+import type { Gender, SpeakerProfile, Verbosity } from '@/types'
 import { languageEnglish } from '@/constants/languages'
 import {
   TONE_INCOMING,
@@ -15,17 +15,51 @@ function interpolate(template: string, vars: Record<string, string>): string {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => vars[key] ?? '')
 }
 
+export interface TranslationStyle {
+  /** Gender the translation should be expressed as (for gendered target languages). */
+  gender?: Gender
+  /** Tone/register id (light touch — meaning always takes priority). */
+  toneId?: string
+}
+
+/**
+ * Build the optional style block for a single translation. Kept deliberately
+ * low-priority: gender only matters for languages that inflect for it, and tone
+ * must never override the original meaning.
+ */
+function buildStyleBlock(style?: TranslationStyle): string {
+  const lines: string[] = []
+
+  if (style?.gender === 'male' || style?.gender === 'female') {
+    lines.push(
+      `Express the translation as spoken by a ${style.gender} speaker: use the correct gendered word forms, agreement and inflections where the target language distinguishes them. If the target language makes no such distinction, ignore this.`,
+    )
+  }
+
+  const tone = style?.toneId ? findTone(style.toneId) : undefined
+  if (tone && tone.id !== 'neutral') {
+    lines.push(
+      `Lean the wording towards ${tone.english}. Keep this light: never change the original meaning to fit the tone — conveying the source meaning accurately always takes priority.`,
+    )
+  }
+
+  return lines.length ? `Additional guidance:\n${lines.map((l) => `- ${l}`).join('\n')}` : ''
+}
+
 export function buildSinglePrompt(
   template: string,
   sourceCode: string,
   targetCode: string,
   verbosity: Verbosity,
+  style?: TranslationStyle,
 ): string {
-  return interpolate(template, {
+  const base = interpolate(template, {
     SOURCE_LANG: languageEnglish(sourceCode),
     TARGET_LANG: languageEnglish(targetCode),
     VERBOSITY: verbosity === 'detailed' ? VERBOSITY_DETAILED : VERBOSITY_CONCISE,
   })
+  const block = buildStyleBlock(style)
+  return block ? `${base}\n\n${block}` : base
 }
 
 function genderEnglish(gender: SpeakerProfile['gender']): string | null {

@@ -15,9 +15,9 @@ export const TONES: readonly Tone[] = [
   { id: 'formal', label: '正式', english: 'a formal, polite register' },
   { id: 'casual', label: '随意', english: 'a casual, friendly register' },
   { id: 'polite', label: '委婉', english: 'a gentle, tactful and indirect register' },
+  { id: 'courteous', label: '礼貌', english: 'a courteous, respectful and well-mannered register' },
   { id: 'warm', label: '亲切', english: 'a warm, affectionate register' },
   { id: 'firm', label: '坚定', english: 'a firm, assertive register' },
-  { id: 'humorous', label: '幽默', english: 'a light, humorous register' },
 ] as const
 
 export const DEFAULT_TONE_ID = 'neutral'

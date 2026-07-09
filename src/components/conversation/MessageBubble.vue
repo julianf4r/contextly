@@ -81,18 +81,19 @@ async function copy() {
             : 'rounded-bl-md border border-border-default bg-surface text-fg'
         "
       >
+        <!-- Original on top -->
+        <p
+          class="whitespace-pre-wrap break-words text-[13px]"
+          :class="isMine ? 'text-accent-contrast/70' : 'text-muted'"
+        >{{ message.original }}</p>
+
+        <div class="my-2 h-px" :class="isMine ? 'bg-white/25' : 'bg-border-default'" />
+
+        <!-- Translation below -->
         <p
           class="whitespace-pre-wrap break-words"
           :class="streaming && !message.translation ? 'stream-caret' : ''"
         >{{ message.translation }}</p>
-
-        <template v-if="message.original">
-          <div class="my-2 h-px" :class="isMine ? 'bg-white/25' : 'bg-border-default'" />
-          <p
-            class="whitespace-pre-wrap break-words text-[13px]"
-            :class="isMine ? 'text-accent-contrast/70' : 'text-muted'"
-          >{{ message.original }}</p>
-        </template>
       </div>
     </div>
   </div>
